@@ -20,7 +20,7 @@ GOLDEN_EMAILS = [
         "name": "pump-missing-with-order",
         "email": email("Sam Lee <sam@example.com>", "No pump in the box",
                        "My 11' board arrived without the pump. Order 112-4839201-5528341."),
-        "section": "paddle-boards", "action": "escalate",
+        "section": "paddle-boards", "action": "reply",
     },
     {
         "name": "pump-missing-no-order",

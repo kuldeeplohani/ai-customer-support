@@ -1,31 +1,37 @@
-.env
-credentials.json
-node_modules/
-dashboard/dist/
-cat > .gitignore << 'EOF'
-# Environment variables
+# Environment variables and credentials
 .env
 .env.*
 !.env.example
+credentials.json
+*.pem
+*.key
 
-# Python
+# Python cache and compiled files
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv/
 venv/
 env/
 
-# IDE
+# Node.js dependencies and builds
+node_modules/
+dashboard/dist/
+
+# IDE and editor settings
 .idea/
 .vscode/
 
-# Logs and cache
+# Logs and temporary files
 *.log
+*.tmp
 .cache/
+temp/
 
-# OS
+# OS-generated files
 .DS_Store
-EOF
+Thumbs.db

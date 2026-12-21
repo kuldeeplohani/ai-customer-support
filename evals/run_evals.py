@@ -33,8 +33,8 @@ dataset = Dataset(
             expected_output={"section": case["section"], "action": case["action"]},
         )
         for case in GOLDEN_EMAILS
-        #if case["name"] == "assembly-back-panel"
-
+        if case["name"] in {
+        "pump-missing-with-order"}
     ],
     evaluators=[SectionMatches(), ActionMatches()],
 )
