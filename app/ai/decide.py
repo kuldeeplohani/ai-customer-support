@@ -1,5 +1,5 @@
 from app.ai.agent import write_reply
-from app.ai.org_classifier import classify
+from app.ai.classifier import classify
 from app.ai.rules import AUTOMATED_STEPS, CUSTOMER_STEPS, resolve_issue
 from app.ai.schemas import Decision
 import re
