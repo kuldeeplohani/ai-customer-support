@@ -34,7 +34,25 @@ def decide(thread: str, has_attachments: bool = False) -> Decision:
     print("\n========== AI PIPELINE STARTED ==========")
     print("\n[1] Starting classifier...")
     start = time.perf_counter()
-    classification = classify(thread)
+    try:
+        classification = classify(thread)
+    except Exception as exc:
+        print(f"[SECURITY] Classifier failed: {type(exc).__name__}: {exc}")
+        return Decision(
+            action="escalate",
+            section="other",
+            reply=(
+                "Hello,\n\n"
+                "Thank you for reaching out to Harbor & Pine. "
+                "We appreciate you bringing this to our attention. "
+                "Your message requires further review by our support team, "
+                "so we are referring it for their assistance.\n\n"
+                "Best regards,\n"
+                "Harbor & Pine Support"
+),
+            reason="Classifier failed to produce a valid structured response.",
+            proposed_action=None,
+        )
     print(f"[TIMING] Classifier: {time.perf_counter() - start:.2f}s")
     print("[1] Classifier completed successfully.")
     print(f"    Section: {classification.section}")
@@ -83,6 +101,8 @@ def decide(thread: str, has_attachments: bool = False) -> Decision:
     print("\n[3] Starting support agent...")
     start = time.perf_counter()
     answer = write_reply(thread, classification.section)
+    print("\n[DEBUG] SUPPORT AGENT OUTPUT:")
+    print(answer.model_dump_json(indent=2))
     print(f"[TIMING] Support agent: {time.perf_counter() - start:.2f}s")
     print("[3] Support agent completed successfully.")
 
