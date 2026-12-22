@@ -28,6 +28,6 @@ COPY app/ ./app/
 # Copy the compiled React dashboard
 COPY --from=dashboard /dashboard/dist ./dashboard/dist
 
-EXPOSE 8000
+EXPOSE 10000
 
-CMD [".venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/bin/sh", "-c", ".venv/bin/uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
