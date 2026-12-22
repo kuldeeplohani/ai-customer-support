@@ -1,312 +1,155 @@
-# AI Customer Support Automation
+# AI-Powered Customer Support Automation
 
-An LLM-powered customer support automation system that processes customer emails, understands their intent, generates context-aware responses, and intelligently escalates cases that require human intervention.
+An intelligent customer support automation system that processes incoming customer emails, classifies issues, retrieves relevant information from a knowledge base, and generates context-aware responses. It also supports ticket management, human escalation, and monitoring through a web dashboard.
 
-Built using Python, Pydantic AI, Gmail API, Supabase, and locally hosted LLMs.
+**Live Demo:** https://ai-customer-support-e67p.onrender.com  
+**GitHub Repository:** https://github.com/kuldeeplohani/ai-customer-support
+
+---
 
 ## Overview
 
-Customer support teams handle a large volume of repetitive emails involving product queries, shipping issues, returns, warranties, and technical problems.
+This project automates customer support workflows for a fictional e-commerce company, **Harbor & Pine**.
 
-This project automates the initial handling of customer support emails through a structured AI pipeline. Instead of allowing an LLM to independently decide every action, the system combines AI-generated outputs with deterministic business rules to ensure that responses remain relevant, controlled, and safe.
+The system monitors a Gmail inbox, identifies customer queries, determines the appropriate support category, and generates responses using an AI-powered workflow. It uses a knowledge base to ground responses in available information and can escalate cases that require human intervention.
 
-The application is designed around a fictional home and outdoor retail business, **Harbor & Pine**.
+A React-based dashboard provides visibility into incoming emails, support tickets, generated responses, and knowledge-base information.
 
 ## Key Features
 
-- **Intelligent Email Classification:** Automatically categorizes incoming customer emails into predefined support categories.
-- **AI-Powered Response Generation:** Generates contextual responses using an LLM and relevant business documentation.
-- **Knowledge Base Integration:** Retrieves product information, shipping policies, warranty details, and escalation guidelines from a structured knowledge base.
-- **Human-in-the-Loop Escalation:** Routes sensitive, unsupported, or high-risk customer queries to human support.
-- **Business Rule Validation:** Prevents unauthorized promises involving refunds, replacements, shipments, or other actions.
-- **Gmail Integration:** Connects with Gmail using OAuth 2.0 for email-related workflows.
-- **Persistent Storage:** Uses PostgreSQL through Supabase to store and retrieve knowledge base information.
-- **LLM Evaluation:** Evaluates classification and decision-making against a collection of predefined customer email scenarios.
+- **Automated Email Monitoring:** Monitors a Gmail inbox for new customer messages.
+- **AI-Powered Classification:** Identifies the category and intent of incoming support requests.
+- **Knowledge Base Retrieval:** Retrieves relevant information to ground AI-generated responses.
+- **Context-Aware Responses:** Generates customer-specific replies based on the email and retrieved information.
+- **Human Escalation:** Routes cases requiring additional attention for manual review.
+- **Ticket Management:** Maintains records of customer interactions and support activities.
+- **Admin Dashboard:** Provides a centralized interface to monitor emails, tickets, messages, events, and knowledge-base content.
+- **Containerized Deployment:** Uses Docker to package the frontend and backend application for deployment.
 
 ## System Architecture
 
-The application follows a modular, multi-stage processing architecture.
+The system follows this workflow:
 
 ```text
-              Incoming Customer Email
-                        |
-                        v
-                 Gmail Integration
-                        |
-                        v
-                 Email Processing
-                        |
-                        v
-                AI Classification
-                        |
-             +----------+----------+
-             |                     |
-             v                     v
-       Human Escalation       Support Agent
-             |                     |
-             |                     v
-             |              Knowledge Retrieval
-             |                     |
-             |                     v
-             |              Response Generation
-             |                     |
-             |                     v
-             |             Output Validation
-             |                     |
-             |                     v
-             |              Business Rules
-             |                     |
-             +----------+----------+
-                        |
-                        v
-                 Final Decision
-                        |
-              +---------+---------+
-              |                   |
-              v                   v
-         Send/Prepare         Human Review
-          Response             Required
+       CUSTOMER EMAIL
+              |
+              v
+          GMAIL API
+              |
+              v
+        EMAIL POLLER
+              |
+              v
+        FASTAPI BACKEND
+              |
+              v
+        AI CLASSIFIER
+              |
+              v
+    KNOWLEDGE BASE RETRIEVAL
+              |
+              v
+      AI RESPONSE AGENT
+              |
+              v
+       DECISION MAKING
+              |
+        +-----+-----+
+        |           |
+        v           v
+   AUTO REPLY    ESCALATION
+        |           |
+        v           v
+     GMAIL       HUMAN REVIEW
+        |           |
+        +-----+-----+
+              |
+              v
+      SUPABASE DATABASE
+              |
+              v
+     REACT ADMIN DASHBOARD
 ```
 
-## How It Works
+## AI Processing Workflow
 
-### 1. Email Classification
+The application follows a multi-stage AI workflow:
 
-The classification agent analyzes the latest customer message and assigns it to one of the following categories:
-
-- `paddle-boards`
-- `shelving`
-- `returns-and-warranty`
-- `shipping`
-- `other`
-
-It also identifies the language, determines whether human intervention is required, and generates an acknowledgement when escalation is necessary.
-
-### 2. Knowledge-Based Response Generation
-
-The support agent retrieves relevant information from the knowledge base before generating a response.
-
-It uses the following resources:
-
-- Brand and communication guidelines
-- Escalation policies
-- Paddle board product documentation
-- Shelving and assembly instructions
-- Returns and warranty policies
-- Shipping information
-
-The agent is instructed to answer using documented information rather than inventing product details or policies.
-
-### 3. Business Rule Validation
-
-The system applies deterministic checks to the agent's proposed response.
-
-It escalates a case when:
-
-- The customer requests a refund or chargeback.
-- The customer is angry or threatens a negative review.
-- The customer requests a manager or human representative.
-- The email involves an injury or safety concern.
-- The email contains attachments.
-- The knowledge base cannot answer the question.
-- The generated response promises an unauthorized business action.
-
-This ensures that the LLM proposes a response while the application retains control over the final decision.
-
-### 4. Human Escalation
-
-Cases that require human intervention are routed for review instead of being handled through an unsupported automated response.
+1. **Email Ingestion:** The Gmail poller checks the configured inbox for new customer emails.
+2. **Classification:** The AI classifier determines the relevant support category and identifies the customer's issue.
+3. **Knowledge Retrieval:** Relevant knowledge-base information is retrieved to provide context for response generation.
+4. **Response Generation:** The AI agent uses the customer email and retrieved information to prepare an appropriate response.
+5. **Decision Making:** The system determines whether the issue can be handled automatically or requires human intervention.
+6. **Execution:** The application sends an appropriate email response or records the case for escalation.
+7. **Monitoring:** Email processing events, tickets, and messages are stored and made available through the dashboard.
 
 ## Technology Stack
 
-| Component | Technology |
+| Component | Technologies |
 |---|---|
 | Programming Language | Python |
+| Backend | FastAPI |
 | AI Framework | Pydantic AI |
-| LLM | Ollama / Qwen |
+| LLM Provider | Groq |
+| Frontend | React, TypeScript, Vite |
+| Database | Supabase, PostgreSQL |
 | Email Integration | Gmail API |
-| Authentication | Google OAuth 2.0 |
-| Database | PostgreSQL |
-| Database Platform | Supabase |
-| Dependency Management | uv |
-| Evaluation Framework | Pydantic Evals |
-| Version Control | Git and GitHub |
+| Containerization | Docker |
+| Process Management | Supervisor |
+| Deployment | Render |
 
-## Project Structure
+## Dashboard
 
-```text
-ai-customer-support/
-│
-├── app/
-│   ├── ai/
-│   │   ├── agent.py
-│   │   ├── classifier.py
-│   │   ├── decide.py
-│   │   ├── rules.py
-│   │   └── schemas.py
-│   │
-│   ├── config.py
-│   ├── db.py
-│   ├── gmail.py
-│   ├── guards.py
-│   ├── main.py
-│   ├── pipeline.py
-│   └── poller.py
-│
-├── evals/
-│   ├── golden_emails.py
-│   └── run_evals.py
-│
-├── knowledge_base/
-│   ├── brand-and-tone.md
-│   ├── escalation-rules.md
-│   ├── paddle-boards.md
-│   ├── returns-and-warranty.md
-│   ├── shelving.md
-│   └── shipping.md
-│
-├── playground/
-│   └── try_pipeline.py
-│
-├── scripts/
-│   ├── get_refresh_token.py
-│   ├── gmail_check.py
-│   └── seed_knowledge_base.py
-│
-├── supabase/
-│   └── migrations/
-│
-├── .env.example
-├── .gitignore
-├── pyproject.toml
-├── uv.lock
-└── README.md
-```
+The application includes a web-based administration dashboard for monitoring the support workflow.
 
-## Installation and Setup
+**Dashboard modules:**
 
-### Prerequisites
+- **Events:** View application activity and processing events.
+- **Tickets:** Monitor customer support tickets.
+- **Messages:** Review incoming customer messages and generated replies.
+- **Knowledge Base:** View the information used by the AI agent when preparing responses.
 
-- Python
-- uv package manager
-- Docker
-- Supabase CLI
-- Ollama (if using a locally hosted model)
-- Google Cloud project with Gmail API enabled
+## Docker and Deployment
 
-### 1. Clone the repository
+The application is containerized using a **multi-stage Docker build**.
 
-```bash
-git clone https://github.com/YOUR_USERNAME/ai-customer-support.git
+- The frontend is built separately using Node.js.
+- The Python backend and compiled frontend are packaged into the final Docker image.
+- Supervisor manages the FastAPI application and Gmail polling process within the container.
+- The application is deployed on Render.
 
-cd ai-customer-support
-```
+Deployment configuration and credentials are maintained separately from the public source code.
 
-### 2. Install dependencies
+## Evaluation
 
-```bash
-uv sync
-```
+The project includes an evaluation workflow for testing the AI classification and response-generation pipeline against predefined customer-support scenarios.
 
-### 3. Configure environment variables
+Evaluation focuses on:
 
-Create your local environment file:
+- Correct identification of customer-support categories.
+- Appropriate handling of customer requests.
+- Consistency with knowledge-base information.
+- Correct reply or escalation decisions.
+- Quality and relevance of generated responses.
 
-```bash
-cp .env.example .env
-```
+## Security and Configuration
 
-Configure the required credentials and application settings:
+The application uses environment variables to manage sensitive configuration, including:
 
-```env
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-GOOGLE_REFRESH_TOKEN=
+- Gmail API credentials and refresh token.
+- Database connection details.
+- LLM API configuration.
+- Dashboard authentication credentials.
 
-DATABASE_URL=
-
-CLASSIFIER_MODEL=
-AGENT_MODEL=
-
-POLL_INTERVAL_SECONDS=30
-
-DASHBOARD_USERNAME=admin
-DASHBOARD_PASSWORD=
-```
-
-Add the appropriate model provider credentials or local Ollama endpoint configuration required by your selected models.
-
-**Important:** Never commit your `.env` file or expose OAuth tokens and database credentials.
-
-### 4. Configure the database
-
-Start your local Supabase environment:
-
-```bash
-supabase start
-```
-
-Apply database migrations:
-
-```bash
-supabase db push
-```
-
-Seed the knowledge base:
-
-```bash
-uv run python -m scripts.seed_knowledge_base
-```
-
-### 5. Configure Gmail OAuth
-
-Set up Gmail API credentials through Google Cloud Console and configure the OAuth credentials in your `.env` file.
-
-The project includes scripts for obtaining a refresh token and checking Gmail connectivity.
-
-## Running Evaluations
-
-The project includes a collection of predefined customer email scenarios to evaluate the classification and decision-making pipeline.
-
-Run:
-
-```bash
-uv run python -m evals.run_evals
-```
-
-The evaluation framework checks:
-
-- Whether the email is assigned to the correct support category.
-- Whether the system makes the correct reply or escalation decision.
-
-The evaluation cases are maintained in `evals/golden_emails.py`.
-
-## Design Principles
-
-**1. AI proposes, application decides**
-
-The LLM generates classifications and response suggestions, while deterministic business rules control the final decision.
-
-**2. Knowledge-grounded responses**
-
-Customer responses must be supported by the available business documentation.
-
-**3. Human oversight**
-
-Sensitive cases and situations requiring business authorization are escalated rather than handled autonomously.
-
-**4. Modular architecture**
-
-Classification, response generation, validation, database operations, and email integration are separated into independent modules.
+Sensitive credentials and environment-specific configuration are not included in the public repository.
 
 ## Future Improvements
 
-- Add more comprehensive evaluation metrics for response quality and escalation accuracy.
-- Introduce automated regression testing for LLM outputs.
-- Improve structured output reliability across different local and hosted models.
-- Add monitoring and analytics for email classification and escalation trends.
-- Expand support for additional product categories and languages.
-- Improve retry handling and resilience for external API failures.
+- Improve classification and response-generation accuracy.
+- Expand the knowledge base with additional support scenarios.
+- Strengthen evaluation with more comprehensive test cases.
+- Introduce advanced analytics for support performance.
+- Improve human-in-the-loop review and escalation workflows.
 
 ## Author
 
@@ -315,8 +158,9 @@ Classification, response generation, validation, database operations, and email 
 MCA – Data Science & Informatics  
 National Institute of Technology Patna
 
-[GitHub](https://github.com/kuldeeplohani)
+- [GitHub](https://github.com/kuldeeplohani)
+- [LinkedIn](https://www.linkedin.com/in/kuldeeplohani)
 
 ---
 
-*An ongoing project exploring practical applications of LLMs, agentic workflows, structured outputs, and rule-based decision systems in customer support automation.*
+*Developed as an AI-powered customer support automation project integrating LLMs, email automation, knowledge retrieval, and full-stack application development.*
