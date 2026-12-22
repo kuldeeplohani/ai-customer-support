@@ -1,15 +1,16 @@
-# AI-Powered Customer Support Automation
+# SupportFlow AI
+### Smarter Support. Faster Resolutions.
 
-An intelligent customer support automation system that processes incoming customer emails, classifies issues, retrieves relevant information from a knowledge base, and generates context-aware responses. It also supports ticket management, human escalation, and monitoring through a web dashboard.
+An intelligent customer support automation system that processes incoming customer emails, classifies issues, retrieves relevant information from a knowledge base, and generates context-aware responses.
 
 **Live Demo:** https://ai-customer-support-e67p.onrender.com  
-**GitHub Repository:** https://github.com/kuldeeplohani/ai-customer-support
+**GitHub Repository:** https://github.com/kuldeeplohani/supportflow-ai
 
 ---
 
 ## Overview
 
-This project automates customer support workflows for a fictional e-commerce company, **Harbor & Pine**.
+SupportFlow AI automates customer support workflows for a fictional e-commerce company, **Harbor & Pine**.
 
 The system monitors a Gmail inbox, identifies customer queries, determines the appropriate support category, and generates responses using an AI-powered workflow. It uses a knowledge base to ground responses in available information and can escalate cases that require human intervention.
 
@@ -28,52 +29,26 @@ A React-based dashboard provides visibility into incoming emails, support ticket
 
 ## System Architecture
 
-The system follows this workflow:
+```mermaid
+flowchart TD
+    A["Customer Email"] --> B["Gmail API"]
+    B --> C["Email Poller"]
+    C --> D["FastAPI Backend"]
+    D --> E["AI Classifier"]
+    E --> F["Knowledge Base Retrieval"]
+    F --> G["AI Response Agent"]
+    G --> H{"Decision"}
 
-```text
-       CUSTOMER EMAIL
-              |
-              v
-          GMAIL API
-              |
-              v
-        EMAIL POLLER
-              |
-              v
-        FASTAPI BACKEND
-              |
-              v
-        AI CLASSIFIER
-              |
-              v
-    KNOWLEDGE BASE RETRIEVAL
-              |
-              v
-      AI RESPONSE AGENT
-              |
-              v
-       DECISION MAKING
-              |
-        +-----+-----+
-        |           |
-        v           v
-   AUTO REPLY    ESCALATION
-        |           |
-        v           v
-     GMAIL       HUMAN REVIEW
-        |           |
-        +-----+-----+
-              |
-              v
-      SUPABASE DATABASE
-              |
-              v
-     REACT ADMIN DASHBOARD
+    H -->|Reply| I["Send Email via Gmail"]
+    H -->|Escalate| J["Human Review"]
+
+    I --> K["Supabase Database"]
+    J --> K
+
+    K --> L["React Admin Dashboard"]
 ```
 
 ## AI Processing Workflow
-
-The application follows a multi-stage AI workflow:
 
 1. **Email Ingestion:** The Gmail poller checks the configured inbox for new customer emails.
 2. **Classification:** The AI classifier determines the relevant support category and identifies the customer's issue.
@@ -101,8 +76,6 @@ The application follows a multi-stage AI workflow:
 ## Dashboard
 
 The application includes a web-based administration dashboard for monitoring the support workflow.
-
-**Dashboard modules:**
 
 - **Events:** View application activity and processing events.
 - **Tickets:** Monitor customer support tickets.
@@ -163,4 +136,4 @@ National Institute of Technology Patna
 
 ---
 
-*Developed as an AI-powered customer support automation project integrating LLMs, email automation, knowledge retrieval, and full-stack application development.*
+*SupportFlow AI — Smarter Support. Faster Resolutions.*
