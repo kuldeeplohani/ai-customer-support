@@ -16,6 +16,29 @@ The system monitors a Gmail inbox, identifies customer queries, determines the a
 
 A React-based dashboard provides visibility into incoming emails, support tickets, generated responses, and knowledge-base information.
 
+
+## Product Preview
+
+SupportFlow AI features a modern operations dashboard for monitoring
+customer support activity, managing tickets, and tracking system health.
+
+### Dashboard Overview
+
+<p align="center">
+  <img src="docs/images/dashboard-overview.webp"
+       alt="SupportFlow AI Dashboard Overview"
+       width="100%">
+</p>
+
+### Login Experience
+
+<p align="center">
+  <img src="docs/images/login-page.webp"
+       alt="SupportFlow AI Login Page"
+       width="100%">
+</p>
+
+
 ## Key Features
 
 - **Automated Email Monitoring:** Monitors a Gmail inbox for new customer messages.
