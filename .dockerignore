@@ -1,0 +1,56 @@
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+credentials.json
+*.pem
+*.key
+
+# Python files
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Node.js files
+**/node_modules/
+dashboard/dist/
+
+# Git and editor files
+.git/
+.gitignore
+.idea/
+.vscode/
+
+# Cache and temporary files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+temp/
+*.log
+*.tmp/
+
+# OS files
+.DS_Store
+Thumbs.db.env
+.env.*
+!.env.example
+
+credentials.json
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+.git/
+.gitignore
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+*.log
+temp/
+.cache/

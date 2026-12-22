@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    image: ai-customer-support:v1
+    container_name: ai-customer-support-cont
+    ports:
+      - "8001:8000"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  worker:
+    build: .
+    image: ai-customer-support:v1
+    container_name: ai-customer-support-worker
+    command: [".venv/bin/python", "-m", "app.poller"]
+    env_file:
+      - .env
+    restart: unless-stopped
