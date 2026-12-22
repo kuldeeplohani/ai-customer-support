@@ -1,5 +1,8 @@
+import json
 import logging
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 
 from app.config import settings
 from app.gmail import Gmail
@@ -7,6 +10,22 @@ from app.pipeline import handle_message
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("poller")
+HEARTBEAT_PATH = Path("/tmp/supportflow-poller-heartbeat.json")
+
+
+def write_heartbeat(status: str, error: str | None = None) -> None:
+    payload = {
+        "status": status,
+        "timestamp": time.time(),
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "error": error,
+    }
+    temporary_path = HEARTBEAT_PATH.with_suffix(".tmp")
+    try:
+        temporary_path.write_text(json.dumps(payload))
+        temporary_path.replace(HEARTBEAT_PATH)
+    except OSError:
+        logger.exception("Could not write poller heartbeat")
 
 
 def poll_once() -> int:
@@ -26,9 +45,11 @@ def main() -> None:
     while True:
         try:
             count = poll_once()
+            write_heartbeat("ok")
             if count:
                 logger.info("Handled %s new messages", count)
-        except Exception:
+        except Exception as exc:
+            write_heartbeat("error", str(exc)[:500])
             logger.exception("Poll failed")
         time.sleep(settings.poll_interval_seconds)
 

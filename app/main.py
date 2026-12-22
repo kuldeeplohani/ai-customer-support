@@ -1,4 +1,6 @@
+import json
 import secrets
+import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
@@ -69,6 +71,46 @@ def update_entry(entry_id: int, update: EntryUpdate) -> dict:
 @api.post("/poll")
 def poll() -> dict:
     return {"messages": poll_once()}
+
+
+@api.get("/system-health")
+def system_health() -> dict:
+    # Check the database with a lightweight query.
+    try:
+        with db.connect() as conn:
+            conn.execute("select 1")
+        database = {"status": "connected"}
+    except Exception:
+        database = {"status": "disconnected"}
+
+    # The poller writes this heartbeat after each polling cycle.
+    heartbeat_path = Path("/tmp/supportflow-poller-heartbeat.json")
+    poller = {"status": "unknown", "last_poll": None, "age_seconds": None}
+    if heartbeat_path.exists():
+        try:
+            heartbeat = json.loads(heartbeat_path.read_text())
+            last_poll = float(heartbeat["timestamp"])
+            age = max(0, int(time.time() - last_poll))
+            stale_after = max(90, settings.poll_interval_seconds * 3)
+            poller = {
+                "status": (
+                    "running"
+                    if age <= stale_after and heartbeat.get("status") == "ok"
+                    else "error" if heartbeat.get("status") == "error"
+                    else "stale"
+                ),
+                "last_poll": heartbeat.get("checked_at"),
+                "age_seconds": age,
+                "error": heartbeat.get("error"),
+            }
+        except (OSError, ValueError, KeyError, TypeError):
+            poller = {"status": "unknown", "last_poll": None, "age_seconds": None}
+
+    return {
+        "backend": {"status": "healthy"},
+        "database": database,
+        "poller": poller,
+    }
 
 
 @app.get("/health")
